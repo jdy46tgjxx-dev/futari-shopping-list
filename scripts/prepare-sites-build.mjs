@@ -10,12 +10,13 @@ const jsAsset = html.match(/src="([^"]+\.js)"/)?.[1]?.replace(/^\//, "");
 
 if (cssAsset) {
   const css = await readFile(`dist/${cssAsset}`, "utf8");
-  html = html.replace(/<link rel="stylesheet" crossorigin href="[^"]+">/, `<style>${css}</style>`);
+  html = html.replace(/<link rel="stylesheet" crossorigin href="[^"]+">/, () => `<style>${css}</style>`);
 }
 
 if (jsAsset) {
   const js = await readFile(`dist/${jsAsset}`, "utf8");
-  html = html.replace(/<script type="module" crossorigin src="[^"]+"><\/script>/, `<script type="module">${js}</script>`);
+  html = html.replace(/<script type="module" crossorigin src="[^"]+"><\/script>/, "");
+  html = html.replace("</body>", () => `<script type="module">${js}</script>\n  </body>`);
 }
 
 await writeFile(
